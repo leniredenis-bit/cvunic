@@ -1,10 +1,496 @@
-# CVUNIC — Roadmap Completo e Checklist de Implementação
+# 🗺️ ROADMAP COMPLETO - CVUNIC
 
-> Documento detalhado com checklist passo a passo para implementação completa do CVUNIC, desde planejamento até deploy em produção.
+**Projeto:** Sistema de Currículos Unificados  
+**Repositório:** https://github.com/leniredenis-bit/cvunic.git  
+**Última Atualização:** 19 de Novembro de 2025
+
+> ⚡ **LISTA DE TAREFAS ORGANIZADA POR PRIORIDADE** - Use esta lista como guia para evitar interrupções e manter o foco!
 
 ---
 
-## 📋 ÍNDICE
+## 🎯 TAREFAS PRIORITÁRIAS (FAÇA AGORA!)
+
+### 🔴 **CRÍTICO - Executar Testes Existentes**
+**Estimativa:** 30 minutos  
+**Pré-requisito:** Docker instalado ✅
+
+```bash
+# 1. Iniciar containers Docker
+cd c:\Users\NOTEBOOK 63\Desktop\Bot Benefícios\CVUNIC
+docker compose up -d
+
+# 2. Aguardar PostgreSQL iniciar (15-30 segundos)
+docker logs cvunic_postgres
+
+# 3. Executar migrations no database de teste
+cd backend
+npx prisma migrate deploy --preview-feature
+
+# 4. Rodar testes
+npm test
+
+# 5. Ver relatório de cobertura
+npm run test:coverage
+```
+
+**Checklist:**
+- [ ] Docker containers rodando
+- [ ] Database de teste criado
+- [ ] Migrations executadas
+- [ ] 27 testes passando (14 auth + 13 experience)
+- [ ] Cobertura > 70%
+
+---
+
+### 🔴 **CRÍTICO - Completar Testes Backend**
+**Estimativa:** 4-5 horas  
+**Arquivos a criar:** 4 arquivos de teste
+
+#### Teste 1: Education Routes
+**Arquivo:** `backend/tests/education.routes.test.js`  
+**Testes:** ~13 casos
+
+- [ ] POST /api/education - criar formação
+- [ ] POST /api/education - validação de campos
+- [ ] POST /api/education - requer autenticação
+- [ ] GET /api/education - listar todas
+- [ ] GET /api/education/:id - obter por ID
+- [ ] GET /api/education/:id - 404 para inexistente
+- [ ] PUT /api/education/:id - atualizar
+- [ ] PUT /api/education/:id - não atualizar de outro user
+- [ ] DELETE /api/education/:id - deletar
+- [ ] DELETE /api/education/:id - 404 para inexistente
+
+**Template:** Copiar de `experience.routes.test.js` e adaptar
+
+#### Teste 2: Skill Routes
+**Arquivo:** `backend/tests/skill.routes.test.js`  
+**Testes:** ~15 casos
+
+- [ ] POST /api/skills - criar skill
+- [ ] POST /api/skills - validação
+- [ ] GET /api/skills - listar com filtros
+- [ ] GET /api/skills?category=Frontend
+- [ ] GET /api/skills?level=EXPERT
+- [ ] PUT /api/skills/:id - atualizar
+- [ ] DELETE /api/skills/:id - deletar
+- [ ] POST /api/skills/:id/endorse - endorse skill
+- [ ] POST /api/skills/:id/endorse - não endorse própria skill
+- [ ] POST /api/skills/:id/endorse - incrementar contador
+
+#### Teste 3: Upload Routes
+**Arquivo:** `backend/tests/upload.routes.test.js`  
+**Testes:** ~10 casos
+
+- [ ] POST /api/upload - upload sucesso
+- [ ] POST /api/upload - validação de tipo (só imagens)
+- [ ] POST /api/upload - validação de tamanho (max 5MB)
+- [ ] POST /api/upload - requer autenticação
+- [ ] DELETE /api/upload/:filename - deletar arquivo
+- [ ] DELETE /api/upload/:filename - 404 para inexistente
+
+**Nota:** Usar `supertest` com `attach()` para multipart/form-data
+
+#### Teste 4: Resume Public Routes
+**Arquivo:** `backend/tests/resume.public.routes.test.js`  
+**Testes:** ~8 casos
+
+- [ ] GET /api/cv/:slug - obter CV por slug
+- [ ] GET /api/cv/:slug - 404 para user não encontrado
+- [ ] GET /api/cv/:slug - validar agregação de dados
+- [ ] GET /api/cv/:slug - skills agrupadas por categoria
+- [ ] GET /api/cv/:slug - metadata correto
+- [ ] GET /api/cv/preview/:userId - requer auth
+- [ ] GET /api/cv/preview/:userId - retornar dados corretos
+
+**Commit após completar:**
+```bash
+git add .
+git commit -m "test: adicionar testes de Education, Skills, Upload e Resume"
+git push origin master
+```
+
+---
+
+### 🟡 **ALTA - Flutter: Visualização de CV**
+**Estimativa:** 3-4 horas  
+**Arquivos a criar:** 4 arquivos principais
+
+#### Passo 1: API Service
+**Arquivo:** `frontend/lib/features/resume/data/resume_api_service.dart`
+
+```dart
+class ResumeApiService {
+  final Dio _dio;
+  
+  Future<ResumeResponse> getResumeBySlug(String slug);
+  Future<ResumeResponse> getResumePreview(String userId);
+}
+```
+
+- [ ] Criar classe ResumeApiService
+- [ ] Método getResumeBySlug(String slug)
+- [ ] Método getResumePreview(String userId)
+- [ ] Tratamento de erros
+
+#### Passo 2: Models
+**Arquivo:** `frontend/lib/features/resume/data/models/resume_response.dart`
+
+```dart
+class ResumeResponse {
+  final ProfileData profile;
+  final List<Experience> experiences;
+  final List<Education> education;
+  final Map<String, List<Skill>> skills; // agrupadas por categoria
+  final MetadataData metadata;
+  
+  factory ResumeResponse.fromJson(Map<String, dynamic> json);
+}
+```
+
+- [ ] Criar ResumeResponse model
+- [ ] Criar ProfileData model
+- [ ] Criar MetadataData model
+- [ ] Factories fromJson/toJson
+
+#### Passo 3: Provider
+**Arquivo:** `frontend/lib/features/resume/presentation/providers/resume_provider.dart`
+
+```dart
+class ResumeProvider extends ChangeNotifier {
+  bool _isLoading = false;
+  String? _error;
+  ResumeResponse? _resumeData;
+  
+  Future<void> loadResumeBySlug(String slug);
+  void shareResume();
+  void resetState();
+}
+```
+
+- [ ] Criar ResumeProvider com ChangeNotifier
+- [ ] Estados: loading, error, resumeData
+- [ ] Método loadResumeBySlug()
+- [ ] Método shareResume()
+
+#### Passo 4: UI Screen
+**Arquivo:** `frontend/lib/features/resume/presentation/screens/resume_preview_screen.dart`
+
+**Seções:**
+- [ ] AppBar com ações (Share, Export PDF)
+- [ ] Header Section (foto, nome, label, contato)
+- [ ] About Section (summary/bio)
+- [ ] Experiences Timeline (cards com empresa, cargo, período)
+- [ ] Education Cards (instituição, grau, área)
+- [ ] Skills Chips (agrupadas por categoria)
+- [ ] Loading state
+- [ ] Error state
+
+**Layout:**
+- [ ] Responsive (mobile + desktop)
+- [ ] Scroll suave
+- [ ] Cores do tema
+
+#### Passo 5: Routing
+**Arquivo:** `frontend/lib/core/routes/app_router.dart`
+
+```dart
+GoRoute(
+  path: '/resume/:slug',
+  name: 'resume-preview',
+  builder: (context, state) {
+    final slug = state.pathParameters['slug']!;
+    return ResumePreviewScreen(slug: slug);
+  },
+)
+```
+
+- [ ] Adicionar rota /resume/:slug
+- [ ] Configurar parâmetros de path
+- [ ] Testar navegação
+
+**Commit após completar:**
+```bash
+git add .
+git commit -m "feat: adicionar tela de visualização de currículo no Flutter"
+git push origin master
+```
+
+---
+
+### 🟡 **ALTA - Exportação para PDF**
+**Estimativa:** 4-5 horas
+
+#### Backend: Endpoint PDF
+**Arquivo:** `backend/src/routes/resume.pdf.routes.js`
+
+```bash
+# Instalar biblioteca
+cd backend
+npm install pdfkit
+```
+
+- [ ] Instalar `pdfkit` ou `@react-pdf/renderer`
+- [ ] Criar template de CV profissional
+- [ ] Endpoint GET /api/cv/:slug/pdf
+- [ ] Headers corretos (Content-Type, Content-Disposition)
+- [ ] Tratamento de erros
+- [ ] Adicionar rota em server.js
+
+**Template do PDF:**
+- [ ] Header com nome, foto, contato
+- [ ] Seção About
+- [ ] Seção Experiences (timeline)
+- [ ] Seção Education
+- [ ] Seção Skills (colunas)
+- [ ] Footer com link do perfil
+
+#### Frontend: PDF Generator
+**Arquivo:** `frontend/lib/features/resume/services/pdf_generator_service.dart`
+
+```bash
+# Adicionar ao pubspec.yaml
+flutter pub add pdf printing path_provider
+```
+
+- [ ] Adicionar packages: pdf, printing, path_provider
+- [ ] Criar PdfGeneratorService
+- [ ] Método generateResumePdf(ResumeData data)
+- [ ] Template profissional
+- [ ] Fontes e cores customizadas
+
+#### UI: Botão Export PDF
+**Arquivo:** Atualizar `resume_preview_screen.dart`
+
+- [ ] FloatingActionButton "Export PDF"
+- [ ] Loading indicator durante geração
+- [ ] Download/Share do PDF
+- [ ] Toast de sucesso/erro
+
+**Commit após completar:**
+```bash
+git add .
+git commit -m "feat: adicionar exportação de currículo para PDF"
+git push origin master
+```
+
+---
+
+## 📋 TAREFAS MÉDIAS (PRÓXIMAS SEMANAS)
+
+### 🟢 **Testes Frontend**
+**Estimativa:** 12 horas total
+
+#### Provider Tests
+- [ ] test/providers/auth_provider_test.dart (2h)
+- [ ] test/providers/profile_provider_test.dart (2h)
+- [ ] test/providers/experience_provider_test.dart (2h)
+- [ ] test/providers/education_provider_test.dart (2h)
+- [ ] test/providers/skill_provider_test.dart (2h)
+
+**Setup:**
+```bash
+cd frontend
+flutter pub add mockito build_runner
+flutter pub run build_runner build
+```
+
+#### Widget Tests
+- [ ] test/widgets/login_screen_test.dart (1.5h)
+- [ ] test/widgets/experience_screen_test.dart (1.5h)
+- [ ] test/widgets/education_screen_test.dart (1.5h)
+- [ ] test/widgets/skills_screen_test.dart (1.5h)
+
+#### Integration Tests
+- [ ] integration_test/login_to_cv_test.dart (3h)
+- [ ] integration_test/crud_experience_test.dart (3h)
+
+---
+
+### 🟢 **CI/CD Pipeline**
+**Estimativa:** 8 horas total
+
+#### GitHub Actions - Backend
+**Arquivo:** `.github/workflows/backend-ci.yml`
+
+```yaml
+name: Backend CI
+on:
+  push:
+    paths:
+      - 'backend/**'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:coverage
+      - uses: codecov/codecov-action@v3
+```
+
+- [ ] Criar workflow backend-ci.yml
+- [ ] Job: Lint (ESLint)
+- [ ] Job: Test (Jest + PostgreSQL service)
+- [ ] Job: Build
+- [ ] Job: Coverage (Codecov)
+- [ ] Testar em PR
+
+#### GitHub Actions - Frontend
+**Arquivo:** `.github/workflows/frontend-ci.yml`
+
+- [ ] Criar workflow frontend-ci.yml
+- [ ] Job: Analyze (flutter analyze)
+- [ ] Job: Test (flutter test)
+- [ ] Job: Build Web
+- [ ] Job: Build APK
+- [ ] Testar em PR
+
+#### Deploy Automático
+- [ ] Escolher provedor (Railway, Render, Vercel)
+- [ ] Configurar secrets no GitHub
+- [ ] Workflow de deploy backend
+- [ ] Workflow de deploy frontend
+- [ ] Configurar variáveis de ambiente
+
+---
+
+### 🟢 **Segurança & Performance**
+**Estimativa:** 7 horas total
+
+#### Segurança
+- [ ] Rate limiting (express-rate-limit) - 1h
+- [ ] Input sanitization (express-validator) - 1h
+- [ ] CORS configurado - 30min
+- [ ] Helmet.js - 30min
+- [ ] Validação de uploads - 1h
+
+#### Performance
+- [ ] Redis para cache - 2h
+- [ ] Otimização de queries - 1h
+- [ ] Compressão (gzip) - 30min
+- [ ] CDN para imagens - 30min
+
+---
+
+## ⚪ TAREFAS BAIXAS (FUTURO)
+
+### Features Avançadas
+
+#### 1. Busca de Currículos
+**Estimativa:** 8 horas
+- [ ] Endpoint GET /api/cv/search
+- [ ] Filtros: skills, location, level
+- [ ] Paginação
+- [ ] Ordenação por relevância
+- [ ] UI de busca no frontend
+
+#### 2. Notificações
+**Estimativa:** 10 horas
+- [ ] Backend: tabela notifications
+- [ ] Endpoints CRUD de notificações
+- [ ] WebSocket para real-time
+- [ ] Frontend: badge de não lidas
+- [ ] Frontend: lista de notificações
+
+#### 3. Temas de CV
+**Estimativa:** 12 horas
+- [ ] 4 templates: Profissional, Criativo, Minimalista, Colorido
+- [ ] Seletor no perfil
+- [ ] Preview de templates
+- [ ] Aplicar no PDF
+
+#### 4. Analytics
+**Estimativa:** 10 horas
+- [ ] Visualizações de CV
+- [ ] Cliques em links
+- [ ] Dashboard de estatísticas
+- [ ] Gráficos
+
+---
+
+## 📊 VISÃO GERAL DO PROGRESSO
+
+### Status Atual (19/11/2025)
+- ✅ **Backend:** 90% completo
+- ✅ **Frontend:** 70% completo
+- 🚧 **Testes:** 33% completo
+- 🚧 **DevOps:** 40% completo
+
+### Estatísticas
+- **Commits:** 7 (100% conventional)
+- **Linhas de Código:** ~15,000+
+- **Testes Escritos:** 27
+- **Documentação:** 6 arquivos
+
+### Próxima Meta (Esta Semana)
+- ✅ Executar 27 testes existentes
+- ✅ Completar 46 testes backend (total 73)
+- ✅ Implementar visualização de CV
+- ✅ Implementar exportação PDF
+
+**Resultado:** Backend com 90%+ de cobertura de testes, CV público funcional com PDF!
+
+---
+
+## 🚀 COMANDOS RÁPIDOS
+
+### Docker
+```bash
+docker compose up -d              # Iniciar
+docker compose down               # Parar
+docker logs cvunic_postgres       # Ver logs
+docker exec -it cvunic_postgres psql -U cvunic  # Acessar DB
+```
+
+### Backend
+```bash
+cd backend
+npm install                       # Instalar deps
+npm run dev                       # Dev server
+npm test                          # Testes
+npm run test:coverage             # Coverage
+npx prisma studio                 # DB GUI
+```
+
+### Frontend
+```bash
+cd frontend
+flutter pub get                   # Instalar deps
+flutter run -d chrome             # Rodar web
+flutter test                      # Testes
+flutter analyze                   # Análise
+```
+
+### Git
+```bash
+git status                        # Ver mudanças
+git add .                         # Adicionar tudo
+git commit -m "tipo: mensagem"    # Commit
+git push origin master            # Push
+git log --oneline --graph -10     # Ver commits
+```
+
+---
+
+## 📝 CHECKLIST ANTES DE CADA COMMIT
+
+- [ ] Código testado localmente
+- [ ] Testes passando
+- [ ] Lint sem erros
+- [ ] Mensagem de commit conventional (feat:, fix:, test:, docs:)
+- [ ] Git add . antes de commit
+
+---
+
+## � ÍNDICE
 
 1. [Fase 0: Planejamento e Preparação](#fase-0-planejamento-e-preparação)
 2. [Fase 1: Infraestrutura e Arquitetura](#fase-1-infraestrutura-e-arquitetura)
