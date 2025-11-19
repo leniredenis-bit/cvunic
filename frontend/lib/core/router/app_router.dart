@@ -8,6 +8,7 @@ import 'package:cvunic_frontend/features/profile/presentation/profile_edit_scree
 import 'package:cvunic_frontend/features/experience/presentation/experience_list_screen.dart';
 import 'package:cvunic_frontend/features/education/presentation/education_list_screen.dart';
 import 'package:cvunic_frontend/features/skills/presentation/skill_list_screen.dart';
+import 'package:cvunic_frontend/features/resume/presentation/screens/resume_preview_screen.dart';
 import 'package:cvunic_frontend/core/constants/app_constants.dart';
 
 /// Application router configuration
@@ -60,6 +61,14 @@ class AppRouter {
       GoRoute(
         path: '/skills',
         builder: (context, state) => const SkillListScreen(),
+      ),
+      GoRoute(
+        path: '/resume/:slug',
+        name: 'resume-preview',
+        builder: (context, state) {
+          final slug = state.pathParameters['slug']!;
+          return ResumePreviewScreen(slug: slug);
+        },
       ),
     ],
   );
