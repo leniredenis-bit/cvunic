@@ -20,6 +20,7 @@ import { swaggerUi, swaggerSpec, swaggerUiOptions } from './config/swagger.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import resumeRoutes from './routes/resume.routes.js';
+import resumePublicRoutes from './routes/resume.public.routes.js';
 import experienceRoutes from './routes/experience.routes.js';
 import educationRoutes from './routes/education.routes.js';
 import skillRoutes from './routes/skill.routes.js';
@@ -78,6 +79,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOpti
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/resume', resumeRoutes);
+app.use('/api/cv', resumePublicRoutes); // Endpoint público
 app.use('/api/experiences', experienceRoutes);
 app.use('/api/education', educationRoutes);
 app.use('/api/skills', skillRoutes);
