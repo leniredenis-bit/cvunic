@@ -1,0 +1,38 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "📝 Validando mensagem de commit..."
+
+# Regex para Conventional Commits
+# Formato: tipo(escopo opcional): descrição
+# Exemplos: feat(auth): adicionar login, fix: corrigir bug
+
+commit_regex='^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\(.+\))?: .{1,}'
+
+if ! head -1 "$1" | grep -qE "$commit_regex"; then
+    echo "❌ ERRO: Mensagem de commit inválida!"
+    echo ""
+    echo "A mensagem deve seguir o formato Conventional Commits:"
+    echo "  tipo(escopo): descrição"
+    echo ""
+    echo "Tipos válidos:"
+    echo "  feat     - Nova funcionalidade"
+    echo "  fix      - Correção de bug"
+    echo "  docs     - Alterações na documentação"
+    echo "  style    - Formatação, ponto e vírgula, etc"
+    echo "  refactor - Refatoração de código"
+    echo "  perf     - Melhoria de performance"
+    echo "  test     - Adição ou correção de testes"
+    echo "  chore    - Mudanças em ferramentas, configs"
+    echo "  ci       - Mudanças em CI/CD"
+    echo ""
+    echo "Exemplos válidos:"
+    echo "  feat(auth): adicionar login com JWT"
+    echo "  fix(profile): corrigir validação de email"
+    echo "  docs: atualizar README"
+    echo ""
+    echo "Veja COMMIT_GUIDELINES.md para mais detalhes."
+    exit 1
+fi
+
+echo "✅ Mensagem de commit válida!"

@@ -1,0 +1,8 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "🔍 Executando validações pre-commit..."
+
+cd backend && npx lint-staged
+
+echo "✅ Validações concluídas!"
