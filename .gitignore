@@ -1,0 +1,202 @@
+# ========================================
+# CVUNIC - .gitignore
+# ========================================
+
+# ========================================
+# BACKEND (Node.js)
+# ========================================
+
+backend/node_modules/
+backend/dist/
+backend/build/
+backend/.env
+backend/.env.local
+backend/.env.*.local
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*
+backend/pnpm-debug.log*
+backend/lerna-debug.log*
+backend/.pnpm-debug.log
+
+# Logs
+backend/logs/
+backend/*.log
+
+# Database
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+backend/prisma/migrations/
+
+# Cache
+backend/.cache
+backend/.eslintcache
+backend/.npm
+backend/.yarn
+
+# IDE
+backend/.vscode/
+backend/.idea/
+backend/*.swp
+backend/*.swo
+backend/*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================================
+# FRONTEND (Flutter)
+# ========================================
+
+# Miscellaneous
+frontend/*.class
+frontend/*.log
+frontend/*.pyc
+frontend/*.swp
+frontend/.DS_Store
+frontend/.atom/
+frontend/.buildlog/
+frontend/.history
+frontend/.svn/
+frontend/migrate_working_dir/
+
+# IntelliJ related
+frontend/*.iml
+frontend/*.ipr
+frontend/*.iws
+frontend/.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+frontend/.vscode/
+
+# Flutter/Dart/Pub related
+frontend/**/doc/api/
+frontend/**/ios/Flutter/.last_build_id
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+
+# Symbolication related
+frontend/app.*.symbols
+
+# Obfuscation related
+frontend/app.*.map.json
+
+# Android Studio will place build artifacts here
+frontend/android/app/debug
+frontend/android/app/profile
+frontend/android/app/release
+
+# Generated files
+frontend/**/*.g.dart
+frontend/**/*.freezed.dart
+frontend/**/*.mocks.dart
+
+# ========================================
+# DOCKER & INFRAESTRUTURA
+# ========================================
+
+# Docker volumes
+docker-volumes/
+postgres-data/
+redis-data/
+
+# ========================================
+# DOCUMENTAÇÃO & TEMPORÁRIOS
+# ========================================
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# ========================================
+# SEGURANÇA (NUNCA COMMITAR)
+# ========================================
+
+# Secrets
+*.pem
+*.key
+*.cert
+*.crt
+secrets/
+.env
+.env.*
+!.env.example
+
+# SSH
+.ssh/
+id_rsa
+id_rsa.pub
+
+# JWT Keys
+jwt-*.key
+
+# API Keys
+*apikey*
+*api-key*
+*secret*
+!example-secret.txt
+
+# ========================================
+# TESTES
+# ========================================
+
+# Coverage
+coverage/
+.nyc_output/
+*.lcov
+htmlcov/
+.coverage
+.coverage.*
+
+# ========================================
+# BUILD ARTIFACTS
+# ========================================
+
+# Compiled output
+dist/
+out/
+build/
+*.bundle.js
+*.bundle.map
+
+# ========================================
+# OUTROS
+# ========================================
+
+# Storybook
+.storybook-out/
+storybook-static/
+
+# Next.js (se usado futuramente)
+.next/
+out/
+
+# Capacitor (Flutter mobile)
+frontend/android/
+frontend/ios/
+frontend/capacitor.config.json
+
+# Lock files (opcional - remover se quiser versioná-los)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+# pubspec.lock
