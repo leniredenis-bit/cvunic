@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/resume_provider.dart';
 import '../../data/models/resume_response.dart';
+import '../../services/pdf_generator_service.dart';
 
 class ResumePreviewScreen extends StatefulWidget {
   final String slug;
@@ -16,6 +17,8 @@ class ResumePreviewScreen extends StatefulWidget {
 }
 
 class _ResumePreviewScreenState extends State<ResumePreviewScreen> {
+  final _pdfGenerator = PdfGeneratorService();
+
   @override
   void initState() {
     super.initState();
@@ -30,22 +33,47 @@ class _ResumePreviewScreenState extends State<ResumePreviewScreen> {
       appBar: AppBar(
         title: const Text('Currículo'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () {
-              context.read<ResumeProvider>().shareResume(
-                    widget.slug,
-                    'https://cvunic.com', // TODO: usar URL do ambiente
-                  );
+          Consumer<ResumeProvider>(
+            builder: (context, provider, child) {
+              return Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.share),
+                    onPressed: provider.resumeData != null
+                        ? () async {
+                            try {
+                              await _pdfGenerator.generateAndShareResumePdf(provider.resumeData!);
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Erro ao compartilhar PDF: $e')),
+                                );
+                              }
+                            }
+                          }
+                        : null,
+                    tooltip: 'Compartilhar PDF',
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.picture_as_pdf),
+                    onPressed: provider.resumeData != null
+                        ? () async {
+                            try {
+                              await _pdfGenerator.generateAndPrintResumePdf(provider.resumeData!);
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Erro ao gerar PDF: $e')),
+                                );
+                              }
+                            }
+                          }
+                        : null,
+                    tooltip: 'Exportar PDF',
+                  ),
+                ],
+              );
             },
-            tooltip: 'Compartilhar',
-          ),
-          IconButton(
-            icon: const Icon(Icons.picture_as_pdf),
-            onPressed: () {
-              context.read<ResumeProvider>().exportPdf(widget.slug);
-            },
-            tooltip: 'Exportar PDF',
           ),
         ],
       ),
