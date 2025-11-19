@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:cvunic_frontend/core/theme/app_theme.dart';
 import 'package:cvunic_frontend/core/constants/app_constants.dart';
 import 'package:cvunic_frontend/features/profile/domain/profile_provider.dart';
+import '../data/upload_api_service.dart';
 
 class ProfileEditScreen extends StatefulWidget {
   const ProfileEditScreen({super.key});
@@ -18,8 +21,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   final _summaryController = TextEditingController();
   final _phoneController = TextEditingController();
   final _websiteController = TextEditingController();
+  final _uploadService = UploadApiService();
+  final _imagePicker = ImagePicker();
   
   bool _isLoading = false;
+  File? _selectedImage;
 
   @override
   void initState() {
@@ -55,6 +61,22 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
     setState(() => _isLoading = true);
 
+    // Upload de imagem se foi selecionada
+    if (_selectedImage != null) {
+      try {
+        await _uploadService.uploadProfilePhoto(_selectedImage!);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Erro ao fazer upload da foto: $e'),
+              backgroundColor: AppTheme.errorColor,
+            ),
+          );
+        }
+      }
+    }
+
     final profileProvider = context.read<ProfileProvider>();
     final success = await profileProvider.updateProfile(
       name: _nameController.text.trim(),
@@ -82,6 +104,62 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? pickedFile = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _selectedImage = File(pickedFile.path);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao selecionar imagem: $e'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showImageSourceDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Selecionar Foto'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Câmera'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galeria'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -130,6 +208,39 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Photo Upload Section
+                  Center(
+                    child: Stack(
+                      children: [
+                        CircleAvatar(
+                          radius: 60,
+                          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          backgroundImage: _selectedImage != null
+                              ? FileImage(_selectedImage!)
+                              : (profileProvider.profile?.image != null
+                                  ? NetworkImage('http://localhost:3000${profileProvider.profile!.image}')
+                                  : null) as ImageProvider?,
+                          child: _selectedImage == null && profileProvider.profile?.image == null
+                              ? Icon(Icons.person, size: 60, color: AppTheme.primaryColor.withValues(alpha: 0.5))
+                              : null,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: CircleAvatar(
+                            backgroundColor: AppTheme.primaryColor,
+                            radius: 20,
+                            child: IconButton(
+                              icon: const Icon(Icons.camera_alt, size: 20, color: Colors.white),
+                              onPressed: _showImageSourceDialog,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
                   // Profile completeness card
                   if (profileProvider.profile != null)
                     Card(

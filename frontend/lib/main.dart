@@ -6,6 +6,7 @@ import 'features/auth/domain/auth_provider.dart';
 import 'features/profile/domain/profile_provider.dart';
 import 'features/experience/domain/experience_provider.dart';
 import 'features/education/domain/education_provider.dart';
+import 'features/skills/domain/skill_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => EducationProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SkillProvider(),
         ),
       ],
       child: Consumer<AuthProvider>(

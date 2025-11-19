@@ -7,6 +7,7 @@ import 'package:cvunic_frontend/features/auth/presentation/register_screen.dart'
 import 'package:cvunic_frontend/features/profile/presentation/profile_edit_screen.dart';
 import 'package:cvunic_frontend/features/experience/presentation/experience_list_screen.dart';
 import 'package:cvunic_frontend/features/education/presentation/education_list_screen.dart';
+import 'package:cvunic_frontend/features/skills/presentation/skill_list_screen.dart';
 import 'package:cvunic_frontend/core/constants/app_constants.dart';
 
 /// Application router configuration
@@ -55,6 +56,10 @@ class AppRouter {
       GoRoute(
         path: '/education',
         builder: (context, state) => const EducationListScreen(),
+      ),
+      GoRoute(
+        path: '/skills',
+        builder: (context, state) => const SkillListScreen(),
       ),
     ],
   );
@@ -142,6 +147,12 @@ class HomeScreen extends StatelessWidget {
                     title: 'Educação',
                     subtitle: 'Formação acadêmica',
                     onTap: () => context.push('/education'),
+                  ),
+                  _NavigationCard(
+                    icon: Icons.stars,
+                    title: 'Habilidades',
+                    subtitle: 'Skills e competências',
+                    onTap: () => context.push('/skills'),
                   ),
                 ],
               ),
